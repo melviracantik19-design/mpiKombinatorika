@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<title>Petualangan Kombinatorika – Ular Tangga Matematika</title>
+<meta name="claude:search" content="Game ular tangga edukasi matematika untuk materi Kombinatorika. Papan 100 kotak bergaya kotak-kotak cokelat dengan ular warna-warni dan tangga biru. Pemain 2 sampai 4 orang melempar dadu dan melewati empat zona: tujuan pembelajaran, materi ajar, latihan soal, dan refleksi.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600&family=Patrick+Hand&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#f3ead8;--ink:#3b2416;--card:#fffaf0;--line:#d8c7a6;--btn:#2f7fc1;--btnink:#fff;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#1f1710;--ink:#f3e7d3;--card:#2b2016;--line:#4a3826;--btn:#4a9be0}}
+:root[data-theme="dark"]{--bg:#1f1710;--ink:#f3e7d3;--card:#2b2016;--line:#4a3826;--btn:#4a9be0}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:18px/1.45 'Patrick Hand',system-ui,sans-serif}
+main{max-width:1020px;margin:0 auto;padding:16px;display:grid;gap:22px;grid-template-columns:minmax(0,1fr)}
+@media(min-width:860px){main{grid-template-columns:minmax(0,620px) 1fr;align-items:start}}
+h1,h2{font-family:'Fredoka',system-ui,sans-serif;margin:0;font-weight:600}
+h1{font-size:clamp(24px,5vw,34px);grid-column:1/-1}
+h1 small{display:block;font:18px 'Patrick Hand',sans-serif;opacity:.75}
+h2{font-size:19px;margin-bottom:6px}
+.boardwrap{position:relative;margin-bottom:10%}
+.board{display:grid;grid-template-columns:repeat(10,1fr);border:7px solid #6b3d1f;border-radius:8px;box-shadow:0 6px 18px rgba(40,20,0,.35);aspect-ratio:1;overflow:hidden}
+.cell{position:relative;background:#f6ecd9}
+.cell.d{background:#4b2b1a}
+.cell span{position:absolute;left:9%;top:5%;font-size:clamp(10px,2.7vw,18px);color:#8a3b24}
+.cell.d span{color:#f0dfc0}
+svg.ov{position:absolute;inset:0;width:100%;height:100%;overflow:visible;pointer-events:none}
+.lo{stroke:#1b5a94;stroke-width:1.9;stroke-linecap:round}
+.lf{stroke:#4aa3e8;stroke-width:1.05;stroke-linecap:round}
+.tok{transition:transform .22s ease}
+.startbar{position:absolute;left:0;right:0;top:100%;height:10%;display:flex;align-items:center;justify-content:flex-end;padding-right:8px;font:600 16px 'Fredoka',sans-serif;color:var(--ink);opacity:.7}
+.panel{display:grid;gap:16px}
+.box{background:var(--card);border:2px solid var(--line);border-radius:12px;padding:14px}
+.dice{width:76px;height:76px;border-radius:14px;background:#fff;color:#3b2416;border:3px solid #6b3d1f;font:600 40px 'Fredoka',sans-serif;display:flex;align-items:center;justify-content:center;flex:none}
+.row{display:flex;gap:14px;align-items:center}
+.b{font:600 17px 'Fredoka',sans-serif;background:var(--btn);color:var(--btnink);border:0;border-radius:10px;padding:10px 16px;cursor:pointer}
+.b:disabled{opacity:.45;cursor:default}
+.b:focus-visible{outline:3px solid #f0a030;outline-offset:2px}
+.b.alt{background:transparent;color:var(--ink);border:2px solid var(--line)}
+.pl{display:flex;align-items:center;gap:10px;padding:6px 8px;border-radius:8px}
+.pl.on{background:rgba(240,160,48,.25)}
+.dot{width:18px;height:18px;border-radius:50%;border:2px solid #fff;box-shadow:0 0 0 1px #0004;flex:none}
+.pl em{margin-left:auto;font-style:normal;opacity:.8}
+.zl{margin:0;padding:0;list-style:none}
+.zl li{display:flex;gap:8px;padding:2px 0}
+.zl b{min-width:58px;font-family:'Fredoka',sans-serif;font-weight:500}
+#st{min-height:3em}
+.ovl{position:fixed;inset:0;background:rgba(20,10,0,.6);display:none;align-items:center;justify-content:center;padding:16px;z-index:9}
+.ovl.on{display:flex}
+.cd{background:var(--card);color:var(--ink);max-width:460px;width:100%;border-radius:16px;padding:20px;max-height:90vh;overflow:auto;border:3px solid #6b3d1f}
+.tag{display:inline-block;font:500 14px 'Fredoka',sans-serif;padding:2px 10px;border-radius:99px;color:#fff;margin-bottom:8px}
+.cd p{margin:6px 0 12px}
+.opts{display:grid;gap:8px}
+.opts .b{text-align:left}
+.ft{font:600 20px 'Fredoka',sans-serif;background:rgba(47,127,193,.15);padding:8px 12px;border-radius:8px;margin:6px 0 10px}
+@media(prefers-reduced-motion:reduce){.tok{transition:none}}
+</style>
+</head>
+<body>
+<main>
+<h1>Petualangan Kombinatorika<small>Ular tangga matematika: belajar sambil bermain</small></h1>
+<section>
+  <div class="boardwrap">
+    <div class="board" id="board"></div>
+    <svg class="ov" id="ov" viewBox="0 0 100 100"></svg>
+    <div class="startbar">START</div>
+  </div>
+</section>
+<aside class="panel">
+  <div class="box">
+    <div class="row">
+      <div class="dice" id="dice">?</div>
+      <div><button class="b" id="roll" disabled>Lempar dadu</button></div>
+    </div>
+    <p id="st">Pilih jumlah pemain untuk mulai.</p>
+  </div>
+  <div class="box"><h2>Papan skor</h2><div id="sc"></div></div>
+  <div class="box">
+    <h2>Zona permainan</h2>
+    <ul class="zl">
+      <li><b>1–10</b>Tujuan pembelajaran</li>
+      <li><b>11–30</b>Materi ajar</li>
+      <li><b>31–70</b>Latihan soal</li>
+      <li><b>71–100</b>Refleksi pembelajaran</li>
+    </ul>
+    <p style="margin:8px 0 0">Tangga: naik dan dapat 5 poin. Ular: turun dan kehilangan 5 poin. Jawaban benar: 10 poin.</p>
+  </div>
+</aside>
+</main>
+<div class="ovl" id="m"><div class="cd" id="cd"></div></div>
+
+<script>
+const $=s=>document.querySelector(s), sleep=ms=>new Promise(r=>setTimeout(r,ms));
+const SN=[[17,7,'#5aa83a'],[54,34,'#f0a030'],[62,45,'#d94fc0'],[87,67,'#9bd02a'],[93,73,'#8e5ad1'],[98,78,'#20a99a']];
+const LD=[[4,14],[9,31],[20,38],[28,49],[40,59],[51,72],[71,91]];
+const jumps={};SN.forEach(([f,t])=>jumps[f]={to:t,snake:1});LD.forEach(([f,t])=>jumps[f]={to:t,snake:0});
+const COL=['#e53935','#1e88e5','#43a047','#fb8c00'], OFF=[[-1.6,-1.6],[1.6,-1.6],[-1.6,1.6],[1.6,1.6]];
+const ZN={1:['Zona 1 · Tujuan pembelajaran','#7b5ea7'],2:['Zona 2 · Materi ajar','#1e88e5'],3:['Zona 3 · Latihan soal','#e07b00'],4:['Zona 4 · Refleksi','#2e9e5b']};
+const zoneOf=n=>n<=10?1:n<=30?2:n<=70?3:4;
+function xy(n){const r=Math.floor((n-1)/10),c=r%2?9-(n-1)%10:(n-1)%10;return{x:c*10+5,y:95-r*10}}
+
+/* papan */
+let h='';
+for(let vi=0;vi<10;vi++){const r=9-vi;for(let c=0;c<10;c++){const n=r*10+(r%2?10-c:c+1);h+=`<div class="cell${(vi+c)%2?' d':''}"><span>${n}</span></div>`}}
+$('#board').innerHTML=h;
+
+function ladder(a,b){
+  const A=xy(a),B=xy(b),dx=B.x-A.x,dy=B.y-A.y,L=Math.hypot(dx,dy),ux=dx/L,uy=dy/L,px=-uy*2.1,py=ux*2.1;let s='';
+  for(const k of[1,-1])s+=`<line x1="${A.x+px*k}" y1="${A.y+py*k}" x2="${B.x+px*k}" y2="${B.y+py*k}"/>`;
+  for(let d=3.5;d<L-1;d+=5){const cx=A.x+ux*d,cy=A.y+uy*d;s+=`<line x1="${cx-px}" y1="${cy-py}" x2="${cx+px}" y2="${cy+py}"/>`}
+  return `<g class="lo">${s}</g><g class="lf">${s}</g>`;
+}
+function snake(f,t,col){
+  const H=xy(f),T=xy(t),dx=T.x-H.x,dy=T.y-H.y,L=Math.hypot(dx,dy),nx=-dy/L,ny=dx/L,P=[];
+  for(let i=0;i<=30;i++){const k=i/30,o=Math.sin(k*Math.PI*3.2)*3.1*(1-.35*k);P.push([H.x+dx*k+nx*o,H.y+dy*k+ny*o])}
+  const d='M'+P.map(p=>p[0].toFixed(2)+' '+p[1].toFixed(2)).join('L');
+  const ang=Math.atan2(P[0][1]-P[1][1],P[0][0]-P[1][0])*180/Math.PI;
+  return `<path d="${d}" fill="none" stroke="#0006" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="${d}" fill="none" stroke="${col}" stroke-width="2.7" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="${d}" fill="none" stroke="#fff" stroke-opacity=".55" stroke-width="1" stroke-dasharray="0.01 2.3" stroke-linecap="round"/>
+  <g transform="translate(${P[0][0]} ${P[0][1]}) rotate(${ang})"><line x1="2" y1="0" x2="4.4" y2="0" stroke="#d62828" stroke-width=".5"/><ellipse rx="2.7" ry="2.1" fill="${col}" stroke="#0006" stroke-width=".4"/><circle cx=".6" cy="-1" r=".7" fill="#fff"/><circle cx=".6" cy="1" r=".7" fill="#fff"/><circle cx=".75" cy="-1" r=".3" fill="#000"/><circle cx=".75" cy="1" r=".3" fill="#000"/></g>`;
+}
+let svg='';LD.forEach(([a,b])=>svg+=ladder(a,b));SN.forEach(([f,t,c])=>svg+=snake(f,t,c));
+$('#ov').innerHTML=svg+'<g id="toks"></g>';
+
+/* data soal & kartu */
+const Q={
+1:[["Sebuah restoran menyediakan 3 pilihan makanan dan 2 pilihan minuman. Berapa banyak pilihan satu makanan dan satu minuman?",["4","5","6","8"],2,"Aturan perkalian: 3 × 2 = 6."],
+["Ani punya 4 baju dan 3 celana. Berapa pasangan baju dan celana yang bisa dipakai?",["7","9","12","24"],2,"Aturan perkalian: 4 × 3 = 12."],
+["Dari kota A ke B ada 3 jalan, dari B ke C ada 4 jalan. Berapa cara dari A ke C lewat B?",["7","12","1","16"],1,"Aturan perkalian: 3 × 4 = 12."]],
+2:[["Tiga orang menempati posisi ketua, sekretaris, dan bendahara. Berapa susunan yang berbeda?",["3","6","9","27"],1,"P(3,3) = 3! = 6."],
+["Berapa susunan huruf berbeda dari kata KUDA?",["12","16","24","8"],2,"4! = 24."],
+["Dari 5 siswa dipilih ketua dan wakil ketua. Berapa cara memilihnya?",["10","20","25","15"],1,"P(5,2) = 5 × 4 = 20."]],
+3:[["Dari 5 siswa akan dipilih 2 siswa sebagai perwakilan kelas. Berapa cara memilihnya?",["5","10","15","20"],1,"C(5,2) = 5! / (2! × 3!) = 10."],
+["Dari 6 buku akan dipilih 3 buku untuk dibawa. Berapa banyak pilihannya?",["18","20","30","120"],1,"C(6,3) = 6! / (3! × 3!) = 20."],
+["Dari 4 pria dan 3 wanita dipilih 2 pria dan 1 wanita. Berapa cara memilihnya?",["12","18","21","24"],1,"C(4,2) × C(3,1) = 6 × 3 = 18."]]};
+const pool={1:[],2:[],3:[]};
+function pick(l){if(!pool[l].length)pool[l]=Q[l].map((_,i)=>i).sort(()=>Math.random()-.5);return Q[l][pool[l].pop()]}
+const MAT=[[15,'Pengertian kombinatorika','Kombinatorika adalah cabang matematika yang mempelajari cara menghitung banyaknya susunan atau pilihan dari sekumpulan objek.'],
+[20,'Aturan penjumlahan dan perkalian','Penjumlahan: jika ada m cara atau n cara yang tidak terjadi bersamaan, totalnya m + n.<br>Perkalian: jika tahap pertama ada m cara dan tahap kedua ada n cara, totalnya m × n.'],
+[25,'Permutasi','Permutasi adalah cara menyusun objek dengan memperhatikan urutan.<div class="ft">P(n, r) = n! / (n − r)!</div>Contoh: 3 orang menempati posisi ketua, sekretaris, dan bendahara.'],
+[30,'Kombinasi','Kombinasi adalah cara memilih objek tanpa memperhatikan urutan.<div class="ft">C(n, r) = n! / (r! (n − r)!)</div>Contoh: memilih 2 dari 5 siswa sebagai perwakilan kelas.']];
+const TUJ={2:['Tujuan pembelajaran','Dalam petualangan ini kamu akan:<br>• memahami konsep dasar kombinatorika<br>• menjelaskan aturan pengisian tempat (aturan perkalian)<br>• memahami permutasi dan kombinasi<br>• menyelesaikan masalah sehari-hari dengan kombinatorika'],
+5:['Pertanyaan pemantik','Apa yang kamu ketahui tentang kombinatorika? Ceritakan ke teman mainmu, lalu lanjutkan.'],
+8:['Pertanyaan pemantik','Sebutkan satu contoh kombinatorika dalam kehidupan sehari-hari, misalnya memilih menu, menyusun jadwal, atau membuat kata sandi.']};
+const REF={75:'Apa hal baru yang kamu pelajari?',80:'Materi apa yang paling mudah kamu pahami?',85:'Materi apa yang masih sulit dipahami?',90:'Apa manfaat kombinatorika dalam kehidupan sehari-hari?',95:'Seberapa percaya diri kamu menyelesaikan soal kombinatorika?'};
+
+/* modal */
+function card(n,title,body,btns=['Lanjut'],opts=false){
+  return new Promise(res=>{
+    const z=ZN[zoneOf(n||1)];
+    $('#cd').innerHTML=`<span class="tag" style="background:${z[1]}">${z[0]}</span><h2>${title}</h2><p>${body}</p><div class="${opts?'opts':'row'}" style="flex-wrap:wrap">${btns.map((b,i)=>`<button class="b${opts?'':''}" data-i="${i}">${b}</button>`).join('')}</div>`;
+    $('#m').classList.add('on');
+    $('#cd').querySelectorAll('button').forEach(bt=>bt.onclick=()=>{$('#m').classList.remove('on');res(+bt.dataset.i)});
+    $('#cd').querySelector('button').focus();
+  });
+}
+
+/* permainan */
+let P=[],t=0,busy=false;
+function place(){
+  P.forEach((p,i)=>{const q=p.pos?xy(p.pos):{x:8+i*7,y:104.5},o=p.pos?OFF[i]:[0,0];
+    $('#t'+i).style.transform=`translate(${q.x+o[0]}px,${q.y+o[1]}px)`});
+  $('#sc').innerHTML=P.map((p,i)=>`<div class="pl${i===t?' on':''}"><span class="dot" style="background:${COL[i]}"></span>Pemain ${i+1}<em>kotak ${p.pos||'start'} · ${p.pts} poin</em></div>`).join('');
+}
+const say=s=>$('#st').textContent=s;
+async function start(){
+  const n=2+await card(0,'Selamat datang!','Lempar dadu, jawab tantangan di setiap zona, dan capai kotak 100. Berapa pemain yang ikut?',['2 pemain','3 pemain','4 pemain']);
+  P=Array.from({length:n},()=>({pos:0,pts:0}));t=0;
+  $('#toks').innerHTML=P.map((_,i)=>`<g class="tok" id="t${i}"><circle r="2.4" fill="${COL[i]}" stroke="#fff" stroke-width=".7"/><text y=".95" text-anchor="middle" font-size="2.7" fill="#fff" font-family="Fredoka,sans-serif" font-weight="600">${i+1}</text></g>`).join('');
+  place();say('Giliran Pemain 1. Lempar dadu!');$('#roll').disabled=false;
+}
+async function roll(){
+  if(busy)return;busy=true;$('#roll').disabled=true;const p=P[t];
+  for(let i=0;i<8;i++){$('#dice').textContent=1+Math.floor(Math.random()*6);await sleep(70)}
+  const d=1+Math.floor(Math.random()*6);$('#dice').textContent=d;
+  if(p.pos+d>100){say(`Pemain ${t+1} butuh angka yang pas untuk sampai kotak 100.`);await sleep(900)}
+  else{
+    say(`Pemain ${t+1} maju ${d} langkah.`);
+    for(let i=0;i<d;i++){p.pos++;place();await sleep(230)}
+    const j=jumps[p.pos];
+    if(j){await sleep(250);
+      say(j.snake?`Ada ular! Pemain ${t+1} turun ke kotak ${j.to} (−5 poin).`:`Ada tangga! Pemain ${t+1} naik ke kotak ${j.to} (+5 poin).`);
+      p.pos=j.to;p.pts=Math.max(0,p.pts+(j.snake?-5:5));place();await sleep(750)}
+    await event(p);
+    if(p.pos===100){return finish()}
+  }
+  t=(t+1)%P.length;place();say(`Giliran Pemain ${t+1}. Lempar dadu!`);$('#roll').disabled=false;busy=false;
+}
+async function event(p){
+  const n=p.pos;
+  if(n===100){await card(100,'Garis finish!','Sebelum menang, isi refleksi akhir: seberapa paham kamu tentang kombinatorika?',['Sangat paham','Cukup paham','Belum paham']);return}
+  if(n<=10){if(TUJ[n])await card(n,TUJ[n][0],TUJ[n][1]);return}
+  if(n<=30){const m=MAT.find(x=>n<=x[0]-0&&n>=x[0]-(x[0]===15?4:4))||MAT[0];
+    const mm=n<=15?MAT[0]:n<=20?MAT[1]:n<=25?MAT[2]:MAT[3];await card(n,'Kartu materi: '+mm[1],mm[2]);return}
+  if(n<=70){const lv=n<=40?1:n<=55?2:3,q=pick(lv);
+    const i=await card(n,'Tantangan '+['mudah','sedang','sulit'][lv-1],q[0],q[1].map((o,k)=>'ABCD'[k]+'. '+o),true);
+    if(i===q[2]){p.pts+=10;place();await card(n,'Benar! +10 poin',q[3])}
+    else await card(n,'Belum tepat',`Jawaban yang benar: ${'ABCD'[q[2]]}. ${q[1][q[2]]}<br>${q[3]}`);
+    return}
+  if(REF[n])await card(n,'Refleksi',REF[n],n===95?['Sangat percaya diri','Cukup','Belum']:['Lanjut']);
+}
+async function finish(){
+  const r=P.map((p,i)=>({i,pts:p.pts})).sort((a,b)=>b.pts-a.pts);
+  say(`Pemain ${t+1} sampai di kotak 100!`);
+  await card(100,`Pemain ${t+1} menyelesaikan petualangan!`,`Lencana: <b>Master Kombinatorika</b><br><br>Peringkat poin:<br>`+r.map((x,k)=>`${k+1}. Pemain ${x.i+1} – ${x.pts} poin`).join('<br>'),['Main lagi']);
+  busy=false;start();
+}
+$('#roll').onclick=roll;
+start();
+</script>
+</body>
+</html>
